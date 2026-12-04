@@ -1,6 +1,8 @@
 <script type="text/html" data-help-name="supla-trigger">
     <p>Sends a message when a button connected to an action trigger channel is used, e.g. pressed twice or held.</p>
     <p>Needs MQTT in the server configuration, the Cloud API doesn't report these events.</p>
+    <p>The server only sends an event when something is set for it in the Cloud. If the button is only meant
+        for Node-RED, choose "Publish to integrations" for that press in the action trigger channel.</p>
     <h3>Properties</h3>
     <dl class="message-properties">
         <dt>Actions</dt>

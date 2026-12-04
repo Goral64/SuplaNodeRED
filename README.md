@@ -85,7 +85,9 @@ e.g. `{"on": true, "connected": true}` for a switch, `{"shut": 40}` for a roller
 channel, and supla in also gives `msg.previous` and `msg.changed`.
 
 **supla trigger** puts the action in `msg.payload`: `press_x1`…`press_x5`, `toggle_x1`…`toggle_x5`,
-`hold`, `turn_on`, `turn_off`.
+`hold`, `turn_on`, `turn_off`. The server only sends a button event over MQTT when something is
+set for it in the Cloud. If the button should only go to Node-RED, open the action trigger channel
+and pick "Publish to integrations" for each press you want to use.
 
 There are a few example flows in Import, Examples, node-red-contrib-supla. "door-left-open" is a
 good one to start with, it only needs a door or window sensor. Imported nodes use your server if

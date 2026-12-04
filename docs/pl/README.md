@@ -86,7 +86,9 @@ Cel można zmienić przez `msg.channelId` albo `msg.target = {"type": "scene", "
 podaje też `msg.previous` i `msg.changed`.
 
 **supla trigger** wstawia akcję do `msg.payload`: `press_x1`…`press_x5`, `toggle_x1`…`toggle_x5`,
-`hold`, `turn_on`, `turn_off`.
+`hold`, `turn_on`, `turn_off`. Serwer wysyła zdarzenie przycisku do MQTT tylko wtedy, gdy coś jest
+do niego ustawione w Cloud. Jeśli przycisk ma działać tylko w Node-RED, otwórz kanał action trigger
+i dla każdego używanego naciśnięcia wybierz „Publikuj do integracji”.
 
 Kilka przykładowych przepływów jest w Import, Examples, node-red-contrib-supla. Na początek dobry
 jest „door-left-open”, wystarczy do niego czujnik otwarcia drzwi albo okna. Zaimportowane węzły same
