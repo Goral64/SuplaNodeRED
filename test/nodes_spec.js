@@ -192,7 +192,7 @@ describe('SUPLA nodes', function () {
         assert.strictEqual(msgs.length, 0);
         await publish(base + 'state/connected', 'false');
         await waitFor(() => msgs.length === 1);
-        assert.strictEqual(msgs[0].payload.connectedCode, 'DISCONNECTED');
+        assert.strictEqual(msgs[0].payload.connectedCode, 'NOT_CONNECTED');
         await publish(base + 'state/on', '', true);
     });
 

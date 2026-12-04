@@ -3,7 +3,7 @@
 const assert = require('assert');
 const {serverFromToken, normalizeServer, SuplaRest} = require('../lib/rest');
 const {fromPayload} = require('../lib/actions');
-const {applyMqttState} = require('../lib/state');
+const {applyMqttState, stateKey} = require('../lib/state');
 const {PollSource} = require('../lib/poll-source');
 const {createFakeCloud, CHANNELS} = require('./fake-cloud');
 
@@ -65,9 +65,18 @@ describe('MQTT state', function () {
         applyMqttState(s, 'color', '0xFF0000');
         applyMqttState(s, 'phases/2/voltage', '230.5');
         assert.deepStrictEqual(s, {
-            on: true, connected: false, connectedCode: 'CONNECTED_BUT_NOT_AVAILABLE', tiltPercent: 45,
-            isCalibrating: false, color: '0xFF0000', phases: [{number: 1}, {number: 2, voltage: 230.5}],
+            on: true, connected: true, connectedCode: 'CONNECTED_NOT_AVAILABLE', tiltPercent: 45,
+            notCalibrated: false, color: '0xFF0000', phases: [{number: 1}, {number: 2, voltage: 230.5}],
         });
+        applyMqttState(s, 'connected', 'false');
+        assert.strictEqual(s.connected, false);
+        assert.strictEqual(s.connectedCode, 'NOT_CONNECTED');
+    });
+
+    it('names changed properties like msg.payload', function () {
+        assert.strictEqual(stateKey('overcurrent_relay_off'), 'currentOverload');
+        assert.strictEqual(stateKey('phases/1/voltage'), 'phases');
+        assert.strictEqual(stateKey('on'), 'on');
     });
 });
 
@@ -101,6 +110,13 @@ describe('REST client', function () {
         cloud.on('PATCH', '/api/v3/channels/1', () => ({status: 400, body: {status: 400, message: 'Invalid action'}}));
         const rest = new SuplaRest({token: cloud.token});
         await assert.rejects(rest.execute('channel', 1, 'FLY'), /Invalid action \(HTTP 400\)/);
+    });
+
+    it('says which object was not found', async function () {
+        cloud.on('GET', '/api/v3/channels/999', () => ({status: 404, body: {status: 404,
+            message: 'App\\Entity\\Main\\IODeviceChannel object not found by the @ParamConverter annotation.'}}));
+        const rest = new SuplaRest({token: cloud.token});
+        await assert.rejects(rest.channelWithState(999), /^SuplaApiError: Not found: \/channels\/999 \(HTTP 404\)$/);
     });
 
     it('waits after a rate limit', async function () {
