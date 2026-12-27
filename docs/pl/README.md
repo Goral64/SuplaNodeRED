@@ -101,6 +101,10 @@ npm install
 npm test
 ```
 
+## Wsparcie
+
+Jeśli projekt Ci się przydał, możesz [postawić mi kawę](https://buycoffee.to/goral64).
+
 ## Licencja
 
 GPL-3.0
